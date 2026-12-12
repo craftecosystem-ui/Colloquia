@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/Speech-Deepgram_nova--3-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Speech: Deepgram nova-3">
   <img src="https://img.shields.io/badge/AI-gpt--4o--mini-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="AI: gpt-4o-mini">
   <img src="https://img.shields.io/badge/Host-EC2_%2B_CloudFront-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Host: EC2 behind CloudFront">
-  <a href="https://github.com/cxacraftecosystem-ui/Colloquia/actions/workflows/ci.yml"><img src="https://github.com/cxacraftecosystem-ui/Colloquia/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI workflow status"></a>
+  <a href="https://github.com/craftecosystem-ui/Colloquia/actions/workflows/ci.yml"><img src="https://github.com/craftecosystem-ui/Colloquia/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI workflow status"></a>
 </p>
 
 **Colloquia** is a recording and transcription app for a closely knit academic community. A meeting,
