@@ -9,14 +9,20 @@ from app.core.config import get_settings
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 
+def _bcrypt_secret(password: str) -> bytes:
+    # bcrypt reads only the first 72 bytes. bcrypt 5 raises on longer input instead of ignoring the
+    # rest, so cut it here and every existing hash of a longer password still verifies.
+    return password.encode("utf-8")[:72]
+
+
 def hash_password(password: str) -> str:
-    return pwd_context.hash(password)
+    return pwd_context.hash(_bcrypt_secret(password))
 
 
 def verify_password(password: str, password_hash: str | None) -> bool:
     if not password_hash:
         return False
-    return pwd_context.verify(password, password_hash)
+    return pwd_context.verify(_bcrypt_secret(password), password_hash)
 
 
 def create_access_token(subject: str, extra_claims: dict[str, Any] | None = None) -> str:

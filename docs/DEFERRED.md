@@ -71,6 +71,12 @@ page first listed everything as deferred; most of it is now built.
   retry every 15 minutes, so nothing has to be transcribed again.
 - **Heavy features on the box.** Set `LITE_MODE=false` in `BACKEND_ENV` only on a larger instance; the
   default `t3.micro` should stay lite.
+- **Python on the box.** The deploy builds the server's `.venv` with Ubuntu 24.04's `python3.12`, while CI
+  checks the backend on Python 3.15. Moving the box takes a newer interpreter on it (an Ubuntu 26.04 AMI
+  or a standalone CPython) and a fresh `.venv`; until then every dependency floor must keep a 3.12 wheel.
+- **Android target SDK.** The app compiles against Android 17 (API 37.2) but still targets API 35.
+  Raising `targetSdk` opts the recorder, the edge-to-edge layout and back navigation into the Android 16
+  and 17 behaviour changes, so it waits for a check on a phone and a tablet.
 
 ## Still not built
 

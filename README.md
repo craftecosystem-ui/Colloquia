@@ -243,7 +243,7 @@ Google, Microsoft or Yahoo sign-in creates the account.
 
 | Layer | Stack |
 |---|---|
-| Android | Kotlin 2.0.21, Android Gradle Plugin 8.7.3, Compose BOM 2024.10.01 with Material 3, Navigation Compose, Media3 ExoPlayer 1.4.1, Retrofit 2.11 with kotlinx.serialization, Credential Manager 1.6, Play Services Auth, Firebase Messaging |
+| Android | Kotlin 2.5.0, Android Gradle Plugin 9.5.3, Compose BOM 2026.12.00 with Material 3, Navigation Compose, Media3 ExoPlayer 1.11.2, Retrofit 3.0 with kotlinx.serialization, Credential Manager 1.6, Play Services Auth, Firebase Messaging |
 | Look | an editorial theme after the [ElevenLabs design analysis](docs/DESIGN-elevenlabs.md): off-white canvas, warm near-black ink, EB Garamond for display and Inter for text, both bundled |
 | API | FastAPI, uvicorn, Pydantic Settings, Prisma Client Python (asyncio), python-jose, passlib with bcrypt, boto3, google-auth, pydub with ffmpeg, python-docx, ReportLab |
 | Data | Supabase Postgres through its transaction pooler (`:6543`, `pgbouncer=true`) by default; S3 through its dual-stack regional endpoint |
