@@ -1,6 +1,7 @@
 name: Deploy backend to EC2
 
-# Auto-deploys the FastAPI backend to the EC2 box on every push to main that touches the backend.
+# Deploys the FastAPI backend to the EC2 box, only when dispatched by hand. There is no box at present:
+# run `terraform apply` in infra/terraform, set EC2_HOST and EC2_SSH_KEY from its outputs, then dispatch.
 # Required repository secrets (Settings -> Secrets and variables -> Actions):
 #   EC2_HOST       Elastic IP of the API box (terraform output api_public_ip)
 #   EC2_SSH_KEY    contents of infra/terraform/colloquia-deploy.pem (the generated private key)
@@ -9,11 +10,6 @@ name: Deploy backend to EC2
 # Nothing secret lives in this file.
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "backend/**"
-      - ".github/workflows/deploy-backend.yml"
   workflow_dispatch:
 
 concurrency:

@@ -312,8 +312,12 @@ GitHub Actions.
 | Workflow | Runs on | Does |
 |---|---|---|
 | `ci.yml` | push to `main`, pull requests, dispatch | installs the backend, generates Prisma, imports `app.main` with dummy settings, runs ruff without failing, builds the debug APK and uploads it as `app-debug` |
-| `deploy-backend.yml` | push to `main` that touches `backend/**` or the workflow, dispatch | copies `backend/` to the box, writes `.env` and the FCM key file from secrets, rewrites both systemd units, applies the five SQL files, restarts, and fails unless `/health` answers within 80 seconds |
+| `deploy-backend.yml` | dispatch only | copies `backend/` to the box, writes `.env` and the FCM key file from secrets, rewrites both systemd units, applies the five SQL files, restarts, and fails unless `/health` answers within 80 seconds |
 | `readme-check.yml` | changes to the README, `docs/` or the kit | kit assets match `kit.json`, SVG rules, xmllint, image budgets, every mermaid block renders in mermaid-cli and on github.com, GitHub renders the Markdown |
+
+The backend has no server at present, so nothing deploys on a push. Once a box is wanted, deploy by hand:
+run `terraform apply` in [infra/terraform](infra/terraform), set `EC2_HOST` to `terraform output api_public_ip`
+and `EC2_SSH_KEY` to the key it writes, then dispatch `deploy-backend.yml`.
 
 | Repository secret | What it holds |
 |---|---|
@@ -346,8 +350,9 @@ wins over the environment on the queue's and the AI routes' next use
   <img src="docs/readme-kit/assets/timeline-light.svg" width="100%" alt="Colloquia so far: first build on 28 June, hardened on 29 June, multilingual on 2 July, provider keys rotatable at runtime since 12 July, live and voice screens still to build">
 </picture>
 
-The Android build points at the CloudFront distribution by default, and `deploy-backend.yml` last
-deployed the backend on 12 July 2026. Four things sit outside the code and need a console step:
+The Android build points at the CloudFront distribution by default. The backend was last deployed on
+12 July 2026, and its box no longer exists; it is deployed by hand once a new one is provisioned.
+Four things sit outside the code and need a console step:
 
 - **Google sign-in on Android:** an Android-type OAuth client for `com.transcriptai.app` with the build's
   SHA-1 must exist in the Google project. Credential Manager uses the web client ID as its
