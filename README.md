@@ -315,6 +315,11 @@ GitHub Actions.
 | `deploy-backend.yml` | dispatch only | copies `backend/` to the box, writes `.env` and the FCM key file from secrets, rewrites both systemd units, applies the five SQL files, restarts, and fails unless `/health` answers within 80 seconds |
 | `readme-check.yml` | changes to the README, `docs/` or the kit | kit assets match `kit.json`, SVG rules, xmllint, image budgets, every mermaid block renders in mermaid-cli and on github.com, GitHub renders the Markdown |
 
+The Android job takes JDK 27 from Amazon Corretto (`distribution: corretto`). Eclipse Temurin served it until
+24 December 2026, when Adoptium took `api.adoptium.net` offline during a security incident and every Temurin
+setup failed. Corretto publishes 17, 21, 25 and 27 for every platform the org's runners use, and `setup-java`
+stops when Corretto's index has no checksum for an archive, where for Zulu it skips the check.
+
 The backend has no server at present, so nothing deploys on a push. Once a box is wanted, deploy by hand:
 run `terraform apply` in [infra/terraform](infra/terraform), set `EC2_HOST` to `terraform output api_public_ip`
 and `EC2_SSH_KEY` to the key it writes, then dispatch `deploy-backend.yml`.
