@@ -176,7 +176,7 @@ ignore both gates.
 
 | Case | What happens | Attempt spent |
 |---|---|:---:|
-| Deepgram or OpenAI answers 429 or 503 after the in-call retries | the job waits for `Retry-After`, or 30 s; new transcriptions pause for `Retry-After` or a cooldown that doubles from 30 s up to 15 minutes, cleared by the next successful transcription | · |
+| Deepgram or OpenAI answers 429 or 503 after the in-call retries | the job waits for `Retry-After`, or 30 s; new transcriptions pause for `Retry-After` (at least 30 s) or a cooldown that doubles from 30 s up to 15 minutes, cleared by the next successful transcription | · |
 | OpenAI is out of quota during analysis | the job waits 15 minutes and tries again, as long as it takes; new transcriptions pause for the same 15 minutes | · |
 | Any other error | the job waits 1, 2, 4 minutes and so on, at most 60, until `MEDIA_QUEUE_JOB_MAX_ATTEMPTS` (3) is reached, then `FAILED` | ✓ |
 | The worker died holding a job | after 30 minutes the job is put back in the queue | ✓ |
@@ -246,7 +246,7 @@ flowchart TD
 
 ```mermaid
 %%{init: {"theme":"base","fontFamily":"Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif","themeVariables":{"fontSize":"15px","primaryColor":"#F2E9FE","primaryTextColor":"#1E1B2E","primaryBorderColor":"#9148D2","secondaryColor":"#FAEECD","secondaryTextColor":"#1E1B2E","secondaryBorderColor":"#CD9200","tertiaryColor":"#F3F1FA","tertiaryTextColor":"#1E1B2E","tertiaryBorderColor":"#A7A3BC","mainBkg":"#F2E9FE","nodeBorder":"#9148D2","nodeTextColor":"#1E1B2E","lineColor":"#AA69E9","textColor":"#857F9E","edgeLabelBackground":"#F9F5FF","clusterBkg":"#F9F5FF","clusterBorder":"#D6B6FB","titleColor":"#762CB1","noteBkgColor":"#FAEECD","noteTextColor":"#1E1B2E","noteBorderColor":"#CD9200","actorBkg":"#F2E9FE","actorBorder":"#9148D2","actorTextColor":"#1E1B2E","actorLineColor":"#AA69E9","signalColor":"#AA69E9","signalTextColor":"#857F9E","labelBoxBkgColor":"#F2E9FE","labelBoxBorderColor":"#9148D2","labelTextColor":"#1E1B2E","loopTextColor":"#857F9E","activationBkgColor":"#E7D5FE","activationBorderColor":"#9148D2","sequenceNumberColor":"#FFFFFF","transitionColor":"#AA69E9","transitionLabelColor":"#857F9E","stateLabelColor":"#1E1B2E","stateBkg":"#F2E9FE","compositeBackground":"#F9F5FF","compositeTitleBackground":"#F2E9FE","attributeBackgroundColorOdd":"#FFFFFF","attributeBackgroundColorEven":"#F9F5FF","relationColor":"#AA69E9","relationLabelBackground":"#F9F5FF","relationLabelColor":"#1E1B2E"}}}%%
-flowchart LR
+flowchart TB
   T["Raw transcript<br/>first 48,000 characters"] --> AF["analyze_full<br/>one JSON call"]
   AF --> TI["Title<br/>Recording.aiTitle"]
   AF --> RD["Clean dialogue<br/>refinedText"]
@@ -408,11 +408,14 @@ The backend reads `backend/.env` through Pydantic Settings; `backend/.env.exampl
 
 ## 9. Deployment
 
+A push deploys nothing; `deploy-backend.yml` is started by hand. There is no server at present, so Terraform comes
+first ([DEPLOY_NOTES.md](../backend/DEPLOY_NOTES.md)).
+
 ```mermaid
 %%{init: {"theme":"base","fontFamily":"Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif","themeVariables":{"fontSize":"15px","primaryColor":"#F2E9FE","primaryTextColor":"#1E1B2E","primaryBorderColor":"#9148D2","secondaryColor":"#FAEECD","secondaryTextColor":"#1E1B2E","secondaryBorderColor":"#CD9200","tertiaryColor":"#F3F1FA","tertiaryTextColor":"#1E1B2E","tertiaryBorderColor":"#A7A3BC","mainBkg":"#F2E9FE","nodeBorder":"#9148D2","nodeTextColor":"#1E1B2E","lineColor":"#AA69E9","textColor":"#857F9E","edgeLabelBackground":"#F9F5FF","clusterBkg":"#F9F5FF","clusterBorder":"#D6B6FB","titleColor":"#762CB1","noteBkgColor":"#FAEECD","noteTextColor":"#1E1B2E","noteBorderColor":"#CD9200","actorBkg":"#F2E9FE","actorBorder":"#9148D2","actorTextColor":"#1E1B2E","actorLineColor":"#AA69E9","signalColor":"#AA69E9","signalTextColor":"#857F9E","labelBoxBkgColor":"#F2E9FE","labelBoxBorderColor":"#9148D2","labelTextColor":"#1E1B2E","loopTextColor":"#857F9E","activationBkgColor":"#E7D5FE","activationBorderColor":"#9148D2","sequenceNumberColor":"#FFFFFF","transitionColor":"#AA69E9","transitionLabelColor":"#857F9E","stateLabelColor":"#1E1B2E","stateBkg":"#F2E9FE","compositeBackground":"#F9F5FF","compositeTitleBackground":"#F2E9FE","attributeBackgroundColorOdd":"#FFFFFF","attributeBackgroundColorEven":"#F9F5FF","relationColor":"#AA69E9","relationLabelBackground":"#F9F5FF","relationLabelColor":"#1E1B2E"}}}%%
-flowchart LR
+flowchart TB
   P([Push to main]) --> CI["ci.yml<br/>import check, debug APK"]
-  P -->|backend changed| DB["deploy-backend.yml"]
+  M([Started by hand]) --> DB["deploy-backend.yml"]
   DB --> RS["rsync backend/<br/>to the box"]
   RS --> EV["Write .env and<br/>the FCM key file"]
   EV --> UN["Rewrite both<br/>systemd units"]

@@ -48,10 +48,12 @@ page first listed everything as deferred; most of it is now built.
 | Over-the-air updates | ✓ | ✓ | the master admin publishes the installed APK; other phones offer it |
 | Provider keys at runtime | ✓ | · | Deepgram and OpenAI keys in `ta_app_settings` win over the environment |
 | Lite mode | ✓ | · | `LITE_MODE`, on by default |
-| HTTPS and IPv6 | ✓ | ✓ | CloudFront in front of the API |
+| HTTPS and IPv6 | ✓ | ✓ | CloudFront in front of the API, made by Terraform together with the server |
 
 ## Needs your action
 
+- **A server.** None runs at present. Provision one with Terraform, start the deploy by hand and build the app with
+  the new address ([DEPLOY_NOTES.md](../backend/DEPLOY_NOTES.md)).
 - **FCM push, server side.** The deployed `BACKEND_ENV` must set
   `FCM_SERVICE_ACCOUNT_FILE=fcm-service-account.json`. The deploy already writes that file from the
   `FCM_SERVICE_ACCOUNT_JSON` secret; without the variable the backend stores device tokens and sends
