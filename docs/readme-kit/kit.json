@@ -40,12 +40,13 @@
     ]
   },
   "timeline": {
-    "label": "Colloquia so far: first build on 28 June, hardened on 29 June, multilingual on 2 July, provider keys rotatable at runtime since 12 July, live and voice screens still to build",
+    "label": "Colloquia so far: first build on 28 June, hardened on 29 June, multilingual on 2 July, provider keys rotatable at runtime on 12 July, new toolchain and deploys by hand since 24 December, live and voice screens still to build",
     "items": [
       { "date": "28 Jun", "title": "First build", "sub": "Recorder, queue, push" },
       { "date": "29 Jun", "title": "Hardened", "sub": "One AI call, quota handling" },
       { "date": "2 Jul", "title": "Multilingual", "sub": "nova-3 multi, speaker turns" },
-      { "date": "12 Jul", "title": "Keys at runtime", "sub": "Swap keys with no redeploy", "now": true },
+      { "date": "12 Jul", "title": "Keys at runtime", "sub": "Swap keys with no redeploy" },
+      { "date": "24 Dec", "title": "New toolchain", "sub": "Kotlin 2.5, deploys by hand", "now": true },
       { "date": "Next", "title": "Still to build", "sub": "Live, voice, meeting bots" }
     ]
   },

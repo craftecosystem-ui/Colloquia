@@ -76,7 +76,7 @@ worker transcribes it, sends a push and chains one analysis job, so no request w
 
 ```mermaid
 %%{init: {"theme":"base","fontFamily":"Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif","themeVariables":{"fontSize":"15px","primaryColor":"#F2E9FE","primaryTextColor":"#1E1B2E","primaryBorderColor":"#9148D2","secondaryColor":"#FAEECD","secondaryTextColor":"#1E1B2E","secondaryBorderColor":"#CD9200","tertiaryColor":"#F3F1FA","tertiaryTextColor":"#1E1B2E","tertiaryBorderColor":"#A7A3BC","mainBkg":"#F2E9FE","nodeBorder":"#9148D2","nodeTextColor":"#1E1B2E","lineColor":"#AA69E9","textColor":"#857F9E","edgeLabelBackground":"#F9F5FF","clusterBkg":"#F9F5FF","clusterBorder":"#D6B6FB","titleColor":"#762CB1","noteBkgColor":"#FAEECD","noteTextColor":"#1E1B2E","noteBorderColor":"#CD9200","actorBkg":"#F2E9FE","actorBorder":"#9148D2","actorTextColor":"#1E1B2E","actorLineColor":"#AA69E9","signalColor":"#AA69E9","signalTextColor":"#857F9E","labelBoxBkgColor":"#F2E9FE","labelBoxBorderColor":"#9148D2","labelTextColor":"#1E1B2E","loopTextColor":"#857F9E","activationBkgColor":"#E7D5FE","activationBorderColor":"#9148D2","sequenceNumberColor":"#FFFFFF","transitionColor":"#AA69E9","transitionLabelColor":"#857F9E","stateLabelColor":"#1E1B2E","stateBkg":"#F2E9FE","compositeBackground":"#F9F5FF","compositeTitleBackground":"#F2E9FE","attributeBackgroundColorOdd":"#FFFFFF","attributeBackgroundColorEven":"#F9F5FF","relationColor":"#AA69E9","relationLabelBackground":"#F9F5FF","relationLabelColor":"#1E1B2E"}}}%%
-flowchart LR
+flowchart TB
   subgraph Phone["Android"]
     APP["Colloquia app<br/>Kotlin + Compose"]
   end
@@ -108,9 +108,11 @@ flowchart LR
   class PG,DG,OA,FB,GW,INT gold
 ```
 
+No server runs at present ([Status](#status)). This is what the code and Terraform set up:
+
 | Layer | What runs there | Where it is described |
 |---|---|---|
-| Android | Kotlin and Jetpack Compose, `com.transcriptai.app`, min SDK 26, target SDK 35; Retrofit over OkHttp, Media3 for playback, Credential Manager for Google sign-in | [android/app/build.gradle.kts](android/app/build.gradle.kts) |
+| Android | Kotlin and Jetpack Compose, `com.transcriptai.app`, min SDK 26, target SDK 35, compiled against API 37.2; Retrofit over OkHttp, Media3 for playback, Credential Manager for Google sign-in | [android/app/build.gradle.kts](android/app/build.gradle.kts) |
 | Edge | CloudFront with HTTPS and IPv6, nothing cached, a 60-second origin read timeout, plain HTTP to the box | [infra/CLOUDFRONT.md](infra/CLOUDFRONT.md) |
 | API | FastAPI as one uvicorn process on `127.0.0.1:8010` behind nginx, systemd unit `colloquia` | [ARCHITECTURE.md](docs/ARCHITECTURE.md#1-system-context) |
 | Queue | `python -m app.worker` as its own unit, `colloquia-queue`, draining `ta_processing_jobs` | [ARCHITECTURE.md](docs/ARCHITECTURE.md#4-the-queue) |
@@ -236,23 +238,23 @@ Google, Microsoft or Yahoo sign-in creates the account.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=kotlin,androidstudio,py,fastapi,postgres,prisma,supabase,aws,terraform,nginx,firebase,githubactions&theme=dark&perline=12">
-    <img src="https://skillicons.dev/icons?i=kotlin,androidstudio,py,fastapi,postgres,prisma,supabase,aws,terraform,nginx,firebase,githubactions&theme=light&perline=12" alt="Kotlin, Android, Python, FastAPI, Postgres, Prisma, Supabase, AWS, Terraform, nginx, Firebase, GitHub Actions">
+    <source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=kotlin%2Candroidstudio%2Cpy%2Cfastapi%2Cpostgres%2Cprisma%2Csupabase%2Caws%2Cterraform%2Cnginx%2Cfirebase%2Cgithubactions&theme=dark&perline=12">
+    <img src="https://skillicons.dev/icons?i=kotlin%2Candroidstudio%2Cpy%2Cfastapi%2Cpostgres%2Cprisma%2Csupabase%2Caws%2Cterraform%2Cnginx%2Cfirebase%2Cgithubactions&theme=light&perline=12" alt="Kotlin, Android, Python, FastAPI, Postgres, Prisma, Supabase, AWS, Terraform, nginx, Firebase, GitHub Actions">
   </picture>
 </p>
 
 | Layer | Stack |
 |---|---|
-| Android | Kotlin 2.5.0, Android Gradle Plugin 9.5.3, Compose BOM 2026.12.00 with Material 3, Navigation Compose, Media3 ExoPlayer 1.11.2, Retrofit 3.0 with kotlinx.serialization, Credential Manager 1.6, Play Services Auth, Firebase Messaging |
+| Android | Kotlin 2.5.0, Android Gradle Plugin 9.5.3 on Gradle 9.9.4, Compose BOM 2026.12.00 with Material 3, Navigation Compose, Media3 ExoPlayer 1.11.2, Retrofit 3.0 with kotlinx.serialization, Credential Manager 1.6, Play Services Auth, Firebase Messaging |
 | Look | an editorial theme after the [ElevenLabs design analysis](docs/DESIGN-elevenlabs.md): off-white canvas, warm near-black ink, EB Garamond for display and Inter for text, both bundled |
-| API | FastAPI, uvicorn, Pydantic Settings, Prisma Client Python (asyncio), python-jose, passlib with bcrypt, boto3, google-auth, pydub with ffmpeg, python-docx, ReportLab |
+| API | Python 3.12 on the server and 3.15 in CI (3.11 or newer works), FastAPI, uvicorn, Pydantic Settings, Prisma Client Python (asyncio), python-jose, passlib with bcrypt, boto3, google-auth, pydub with ffmpeg, python-docx, ReportLab |
 | Data | Supabase Postgres through its transaction pooler (`:6543`, `pgbouncer=true`) by default; S3 through its dual-stack regional endpoint |
 | Infra | Terraform, nginx, systemd, GitHub Actions |
 
 ## <img src="docs/readme-kit/assets/icons/rocket.svg" width="32" align="top" alt="">&nbsp; Quick start
 
-These are the steps for running the stack on a Windows development machine. CI builds and deploys on
-GitHub Actions.
+These are the steps for running the stack on a Windows development machine. It needs Python 3.11 or newer and
+ffmpeg, and for the app a JDK (CI uses 27) and the Android SDK with platform `android-37.2`.
 
 1. Set up the backend. Copy `backend/.env.example` to `backend/.env` and fill it in first; the
    [configuration table](docs/ARCHITECTURE.md#8-configuration) lists every variable.
@@ -292,8 +294,8 @@ GitHub Actions.
    | `http://127.0.0.1:8010/health/ai` | whether the OpenAI key can be used now, never the key |
    | `http://127.0.0.1:8010/docs` | every endpoint, from FastAPI's OpenAPI page |
 
-4. Build and install the Android app. It talks to `https://d2nrls693zgomu.cloudfront.net/api/` unless
-   `android/local.properties` says otherwise.
+4. Build and install the Android app. Set `apiBaseUrl` in `android/local.properties` first: the address
+   built in as the default, `https://d2nrls693zgomu.cloudfront.net/api/`, belonged to the old server and no longer answers.
 
    ```powershell
    cd android
@@ -311,7 +313,7 @@ GitHub Actions.
 
 | Workflow | Runs on | Does |
 |---|---|---|
-| `ci.yml` | push to `main`, pull requests, dispatch | installs the backend, generates Prisma, imports `app.main` with dummy settings, runs ruff without failing, builds the debug APK and uploads it as `app-debug` |
+| `ci.yml` | push to `main`, pull requests, dispatch | installs the backend, generates Prisma, imports `app.main` with dummy settings, runs ruff without failing on its findings, builds the debug APK and uploads it as `app-debug` |
 | `deploy-backend.yml` | dispatch only | copies `backend/` to the box, writes `.env` and the FCM key file from secrets, rewrites both systemd units, applies the five SQL files, restarts, and fails unless `/health` answers within 80 seconds |
 | `readme-check.yml` | changes to the README, `docs/` or the kit | kit assets match `kit.json`, SVG rules, xmllint, image budgets, every mermaid block renders in mermaid-cli and on github.com, GitHub renders the Markdown |
 
@@ -320,9 +322,12 @@ The Android job takes JDK 27 from Amazon Corretto (`distribution: corretto`). Ec
 setup failed. Corretto publishes 17, 21, 25 and 27 for every platform the org's runners use, and `setup-java`
 stops when Corretto's index has no checksum for an archive, where for Zulu it skips the check.
 
+There are no automated tests yet: CI shows that the backend imports and that the app compiles.
+
 The backend has no server at present, so nothing deploys on a push. Once a box is wanted, deploy by hand:
 run `terraform apply` in [infra/terraform](infra/terraform), set `EC2_HOST` to `terraform output api_public_ip`
-and `EC2_SSH_KEY` to the key it writes, then dispatch `deploy-backend.yml`.
+and `EC2_SSH_KEY` to the key it writes, then dispatch `deploy-backend.yml`. A new distribution has a new
+address (`terraform output cloudfront_domain`), so build the app with it as `apiBaseUrl`.
 
 | Repository secret | What it holds |
 |---|---|
@@ -352,11 +357,12 @@ wins over the environment on the queue's and the AI routes' next use
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme-kit/assets/timeline-dark.svg">
-  <img src="docs/readme-kit/assets/timeline-light.svg" width="100%" alt="Colloquia so far: first build on 28 June, hardened on 29 June, multilingual on 2 July, provider keys rotatable at runtime since 12 July, live and voice screens still to build">
+  <img src="docs/readme-kit/assets/timeline-light.svg" width="100%" alt="Colloquia so far: first build on 28 June, hardened on 29 June, multilingual on 2 July, provider keys rotatable at runtime on 12 July, new toolchain and deploys by hand since 24 December, live and voice screens still to build">
 </picture>
 
-The Android build points at the CloudFront distribution by default. The backend was last deployed on
-12 July 2026, and its box no longer exists; it is deployed by hand once a new one is provisioned.
+The backend is not online. It was last deployed on 12 July 2026; its server and the CloudFront address that the
+Android build has as its default no longer exist (checked on 26 December 2026). It is deployed by hand once a new
+server is provisioned. The code itself moved to its present toolchain on 24 December 2026.
 Four things sit outside the code and need a console step:
 
 - **Google sign-in on Android:** an Android-type OAuth client for `com.transcriptai.app` with the build's
