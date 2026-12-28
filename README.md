@@ -108,7 +108,7 @@ flowchart TB
   class PG,DG,OA,FB,GW,INT gold
 ```
 
-No server runs at present ([Status](#status)). This is what the code and Terraform set up:
+No server runs at present ([Status](#-status)). This is what the code and Terraform set up:
 
 | Layer | What runs there | Where it is described |
 |---|---|---|
